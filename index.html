@@ -1,0 +1,1228 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>HYPN SQL Console </title>
+
+  <!-- Tailwind for quick styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide icons -->
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.3.0/dist/chart.umd.min.js"></script>
+
+  <style>
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", "Courier New", monospace; }
+    .glass { backdrop-filter: blur(6px); }
+    pre.codebox { white-space: pre-wrap; word-break: break-word; }
+    textarea::placeholder { color: #94a3b8; opacity: .9; }
+    @media (min-width: 1280px) { .max-w-7xl { max-width: 1280px; } }
+    .chart-card { min-height: 220px; }
+    /* simple anchor-smooth for internal scrolling if used */
+    html { scroll-behavior: smooth; }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 text-gray-200">
+
+  <!-- Navigation -->
+  <nav class="bg-black bg-opacity-40 glass border-b border-purple-500">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <div class="flex items-center space-x-3">
+          <div id="icon-db" class="w-9 h-9 text-purple-400"></div>
+          <span class="text-white text-xl font-bold">HYPN SQL Console</span>
+        </div>
+        <div class="flex space-x-2 items-center">
+          <button id="tab-home" class="px-3 py-2 rounded-lg transition text-gray-300 hover:text-white">Home</button>
+          <button id="tab-dashboard" class="px-3 py-2 rounded-lg transition text-gray-300 hover:text-white">Dashboard</button>
+          <button id="tab-query" class="px-3 py-2 rounded-lg transition text-gray-300 hover:text-white">Query</button>
+          <button id="tab-tables" class="px-3 py-2 rounded-lg transition text-gray-300 hover:text-white">Tables</button>
+          <button id="tab-triggers" class="px-3 py-2 rounded-lg transition text-gray-300 hover:text-white">Triggers</button>
+          <button id="tab-views" class="px-3 py-2 rounded-lg transition text-gray-300 hover:text-white">Views</button>
+          <button id="tab-audit" class="px-3 py-2 rounded-lg transition text-gray-300 hover:text-white">Audit</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+    <!-- HOME (static) -->
+    <section id="panel-home" class="space-y-6">
+      <div class="bg-gray-800 bg-opacity-40 glass rounded-xl p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <h1 id="home-project-title" class="text-3xl font-bold text-white">SQL Monitoring Dashboard</h1>
+         
+          </div>
+           <div>
+            <button id="reset-data" class="px-3 py-2 bg-red-600 hover:bg-red-500 text-white rounded">Reset App Data</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
+          <div class="bg-gray-900 bg-opacity-30 rounded p-6">
+            <h2 class="text-lg font-semibold text-indigo-200 mb-2">College</h2>
+            <p id="home-college" class="text-gray-300" style="font-size: 150%;font-family: 'Courier New', Courier, monospace;">Panjab University</p>
+          </div>
+
+          <div class="bg-gray-900 bg-opacity-30 rounded p-6">
+            <h2 class="text-lg font-semibold text-indigo-200 mb-2">Teacher / Guide</h2>
+            <p id="home-teacher" class="text-gray-300" style="font-size: 150%;font-family: 'Courier New', Courier, monospace;">Lieut. Rahul Jassal</p>
+          </div>
+
+          <div class="bg-gray-900 bg-opacity-30 rounded p-6">
+            <h2 class="text-lg font-semibold text-indigo-200 mb-2">Team Members</h2>
+            <ul id="home-members" class="text-gray-300 list-disc ml-5" style="font-size: 150%;font-family: 'Courier New', Courier, monospace;">
+              <li>Nitin</li>
+              <li>Harshit</li>
+              <li>Yashdeep</li>
+              <li>Paras</li>
+            </ul>
+          </div>
+        </div>
+
+        </div>
+
+    </section>
+
+    <!-- Dashboard Tab -->
+    <section id="panel-dashboard" class="hidden space-y-6">
+      <div class="bg-gray-800 bg-opacity-40 glass rounded-xl p-6">
+        <h2 class="text-2xl font-bold text-white mb-4 flex items-center">
+          <i data-feather="bar-chart-2" class="w-6 h-6 mr-2 text-green-400"></i>
+          Dashboard — Tables Overview & Charts
+        </h2>
+        <p class="text-gray-300 mb-4">Live visualizations for users, products, orders and audit logs. Charts update automatically when data changes.</p>
+
+        <!-- Users charts -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
+          <div class="bg-gray-900 bg-opacity-30 rounded p-4 chart-card">
+            <h3 class="text-sm text-indigo-200 font-semibold mb-2">Users: Active vs Inactive</h3>
+            <canvas id="chart-users-pie"></canvas>
+          </div>
+          <div class="bg-gray-900 bg-opacity-30 rounded p-4 chart-card">
+            <h3 class="text-sm text-indigo-200 font-semibold mb-2">Users: Registrations by Month</h3>
+            <canvas id="chart-users-bar"></canvas>
+          </div>
+          <div class="bg-gray-900 bg-opacity-30 rounded p-4 chart-card">
+            <h3 class="text-sm text-indigo-200 font-semibold mb-2">Users: Cumulative Over Time</h3>
+            <canvas id="chart-users-line"></canvas>
+          </div>
+        </div>
+
+        <!-- Products charts -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
+          <div class="bg-gray-900 bg-opacity-30 rounded p-4 chart-card">
+            <h3 class="text-sm text-indigo-200 font-semibold mb-2">Products: Stock Distribution</h3>
+            <canvas id="chart-products-pie"></canvas>
+          </div>
+          <div class="bg-gray-900 bg-opacity-30 rounded p-4 chart-card">
+            <h3 class="text-sm text-indigo-200 font-semibold mb-2">Products: Price Comparison</h3>
+            <canvas id="chart-products-bar"></canvas>
+          </div>
+          <div class="bg-gray-900 bg-opacity-30 rounded p-4 chart-card">
+            <h3 class="text-sm text-indigo-200 font-semibold mb-2">Products: Stock Trend (by id)</h3>
+            <canvas id="chart-products-line"></canvas>
+          </div>
+        </div>
+
+        <!-- Orders charts -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
+          <div class="bg-gray-900 bg-opacity-30 rounded p-4 chart-card">
+            <h3 class="text-sm text-indigo-200 font-semibold mb-2">Orders: Count per Product</h3>
+            <canvas id="chart-orders-bar"></canvas>
+          </div>
+          <div class="bg-gray-900 bg-opacity-30 rounded p-4 chart-card">
+            <h3 class="text-sm text-indigo-200 font-semibold mb-2">Orders: Orders over Time</h3>
+            <canvas id="chart-orders-line"></canvas>
+          </div>
+          <div class="bg-gray-900 bg-opacity-30 rounded p-4 chart-card">
+            <h3 class="text-sm text-indigo-200 font-semibold mb-2">Orders: Quantity Buckets</h3>
+            <canvas id="chart-orders-pie"></canvas>
+          </div>
+        </div>
+
+        <!-- Audit charts -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-gray-900 bg-opacity-30 rounded p-4 chart-card">
+            <h3 class="text-sm text-indigo-200 font-semibold mb-2">Audit: Events by Action</h3>
+            <canvas id="chart-audit-bar"></canvas>
+          </div>
+          <div class="bg-gray-900 bg-opacity-30 rounded p-4 chart-card">
+            <h3 class="text-sm text-indigo-200 font-semibold mb-2">Audit: Entries Over Time</h3>
+            <canvas id="chart-audit-line"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Query Tab -->
+    <section id="panel-query" class="hidden space-y-6">
+      <div class="bg-gray-800 bg-opacity-40 glass rounded-xl p-6">
+        <h2 class="text-2xl font-bold text-white mb-4">SQL Query Editor</h2>
+
+        <div class="mb-4">
+          <p class="text-gray-300 mb-2">Quick queries:</p>
+          <div id="sample-queries" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <textarea id="query-editor" class="w-full h-36 bg-gray-900 text-green-400 p-4 rounded-lg mono text-sm border border-gray-700 focus:border-purple-500 focus:outline-none"
+          placeholder='Enter your SQL query here...'></textarea>
+
+        <div class="flex items-center gap-3 mt-4">
+          <button id="execute-btn" class="px-6 py-3 bg-purple-600 hover:bg-purple-500 disabled:bg-gray-600 text-white rounded-lg font-semibold flex items-center">
+            <i data-feather="play" class="w-4 h-4 mr-2"></i>
+            <span id="execute-label">Execute Query</span>
+          </button>
+
+          <div id="exec-spinner" class="hidden text-sm text-gray-300">Running...</div>
+        </div>
+      </div>
+
+      <div id="query-error" class="hidden bg-red-900 bg-opacity-40 glass rounded-xl p-4 flex items-start">
+        <i data-feather="alert-circle" class="w-5 h-5 text-red-400 mr-2 mt-0.5"></i>
+        <div>
+          <p class="text-red-200 font-semibold">Error</p>
+          <p id="query-error-text" class="text-red-300"></p>
+        </div>
+      </div>
+
+      <div id="query-success" class="hidden bg-green-900 bg-opacity-40 glass rounded-xl p-4 flex items-start">
+        <i data-feather="check-circle" class="w-5 h-5 text-green-400 mr-2 mt-0.5"></i>
+        <div>
+          <p class="text-green-200 font-semibold">Success</p>
+          <p id="query-success-text" class="text-green-300"></p>
+        </div>
+      </div>
+
+      <div id="query-results" class="hidden bg-gray-800 bg-opacity-40 glass rounded-xl overflow-hidden">
+        <div class="p-4 border-b border-gray-700">
+          <p id="results-title" class="text-white font-semibold">Query Results</p>
+        </div>
+        <div id="results-table" class="overflow-x-auto p-4"></div>
+      </div>
+    </section>
+
+    <!-- Tables Tab -->
+    <section id="panel-tables" class="hidden space-y-6">
+      <div id="tables-container"></div>
+    </section>
+
+    <!-- Triggers Tab -->
+    <section id="panel-triggers" class="hidden space-y-6">
+      <div class="bg-gray-800 bg-opacity-40 glass rounded-xl p-6">
+        <h2 class="text-2xl font-bold text-white mb-4 flex items-center">
+          <i data-feather="zap" class="w-6 h-6 mr-2 text-yellow-400"></i>
+          Active Triggers
+        </h2>
+        <p class="text-gray-300 mb-4">Triggers automatically execute when database events occur</p>
+        <div id="triggers-list" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- Views Tab -->
+    <section id="panel-views" class="hidden space-y-6">
+      <div class="bg-gray-800 bg-opacity-40 glass rounded-xl p-6">
+        <h2 class="text-2xl font-bold text-white mb-4 flex items-center">
+          <i data-feather="eye" class="w-6 h-6 mr-2 text-cyan-400"></i>
+          Database Views
+        </h2>
+        <p class="text-gray-300 mb-4">Virtual tables that simplify complex queries</p>
+        <div id="views-list" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- Audit Tab -->
+    <section id="panel-audit" class="hidden space-y-6">
+      <div class="bg-gray-800 bg-opacity-40 glass rounded-xl p-6">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-2xl font-bold text-white mb-1 flex items-center">
+              <i data-feather="file-text" class="w-6 h-6 mr-2 text-indigo-400"></i>
+              Audit Logs
+            </h2>
+            <p class="text-gray-300 text-sm">Automatically recorded INSERT/UPDATE/DELETE events</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="clear-audit" class="px-3 py-1 bg-red-600 hover:bg-red-500 text-white rounded">Clear logs</button>
+            <button id="export-audit" class="px-3 py-1 bg-indigo-600 hover:bg-indigo-500 text-white rounded">Export CSV</button>
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <span id="audit-count" class="text-gray-300 font-medium"></span>
+        </div>
+
+        <div id="audit-table" class="overflow-x-auto bg-gray-900 bg-opacity-30 rounded p-2"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ---------- Utilities & icons ----------
+    lucide.createIcons();
+
+    const qs = s => document.querySelector(s);
+    const qsa = s => Array.from(document.querySelectorAll(s));
+
+    // ---------- Persistence keys ----------
+    const STORAGE_KEY_STATE = 'interactive_db_state_v1';
+
+    // ---------- Default state ----------
+    const defaultState = {
+      database: {
+        users: [
+          { id: 1, username: 'Yashdeep', email: 'yash@example.com', status: 'active', created_at: '2024-01-15' },
+          { id: 2, username: 'Harshit', email: 'harshit@example.com', status: 'active', created_at: '2024-02-20' },
+          { id: 3, username: 'Nitin', email: 'nitin@example.com', status: 'inactive', created_at: '2024-03-10' },
+          { id: 4, username: 'Paras', email: 'paras@example.com', status: 'inactive', created_at: '2024-06-10' }
+        ],
+        products: [
+          { id: 1, name: 'Laptop', price: 999.99, stock: 50 },
+          { id: 2, name: 'Mouse', price: 29.99, stock: 200 },
+          { id: 3, name: 'Keyboard', price: 79.99, stock: 150 }
+        ],
+        orders: [
+          { id: 1, user_id: 1, product_id: 1, quantity: 1, order_date: '2024-03-15' },
+          { id: 2, user_id: 2, product_id: 2, quantity: 2, order_date: '2024-03-16' }
+        ],
+        audit_log: []
+      },
+      triggers: [
+        {
+          id: 1,
+          name: 'audit_product_update',
+          table: 'products',
+          event: 'UPDATE',
+          timing: 'AFTER',
+          active: true,
+          code: 'INSERT INTO audit_log (action, table_name, timestamp) VALUES ("UPDATE", "products", NOW())'
+        }
+      ],
+      views: [
+        { id: 1, name: 'active_users', query: 'SELECT id, username, email FROM users WHERE status = "active"', active: true }
+      ]
+    };
+
+    // ---------- Load/save state ----------
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_STATE);
+        if (raw) return JSON.parse(raw);
+      } catch(e) {}
+      return JSON.parse(JSON.stringify(defaultState));
+    }
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(state));
+    }
+
+    // ---------- Initialize state ----------
+    let state = loadState();
+
+    // ---------- Static Home details (per your request) ----------
+    const HOME_STATIC = {
+      project: 'DCSA-MCA',
+      college: 'Panjab University Swami Sarvanand Giri Regional Centre , Hoshiarpur, Punjab',
+      teacher: 'Lieut. Rahul Jassal',
+      members: ['Nitin','Harshit','Yashdeep','Paras']
+    };
+
+    // populate Home static info into DOM
+    function populateHomeStatic() {
+      qs('#home-project-title').textContent = HOME_STATIC.project;
+      qs('#home-college').textContent = HOME_STATIC.college;
+      qs('#home-teacher').textContent = HOME_STATIC.teacher;
+      const ul = qs('#home-members');
+      ul.innerHTML = '';
+      HOME_STATIC.members.forEach(m => {
+        const li = document.createElement('li');
+        li.textContent = m;
+        ul.appendChild(li);
+      });
+      document.title = `${HOME_STATIC.project} — SQL Console`;
+    }
+
+    // ---------- DOM refs ----------
+    const tabHomeBtn = qs('#tab-home');
+    const tabDashboardBtn = qs('#tab-dashboard');
+    const tabQueryBtn = qs('#tab-query');
+    const tabTablesBtn = qs('#tab-tables');
+    const tabTriggersBtn = qs('#tab-triggers');
+    const tabViewsBtn = qs('#tab-views');
+    const tabAuditBtn = qs('#tab-audit');
+
+    const panelHome = qs('#panel-home');
+    const panelDashboard = qs('#panel-dashboard');
+    const panelQuery = qs('#panel-query');
+    const panelTables = qs('#panel-tables');
+    const panelTriggers = qs('#panel-triggers');
+    const panelViews = qs('#panel-views');
+    const panelAudit = qs('#panel-audit');
+
+    const sampleQueriesContainer = qs('#sample-queries');
+    const queryEditor = qs('#query-editor');
+    const executeBtn = qs('#execute-btn');
+    const executeLabel = qs('#execute-label');
+    const execSpinner = qs('#exec-spinner');
+
+    const queryErrorBox = qs('#query-error');
+    const queryErrorText = qs('#query-error-text');
+    const querySuccessBox = qs('#query-success');
+    const querySuccessText = qs('#query-success-text');
+    const queryResultsBox = qs('#query-results');
+    const resultsTitle = qs('#results-title');
+    const resultsTable = qs('#results-table');
+
+    const tablesContainer = qs('#tables-container');
+    const triggersList = qs('#triggers-list');
+    const viewsList = qs('#views-list');
+ const btnResetData = qs('#reset-data');
+    const auditTable = qs('#audit-table');
+    const auditCount = qs('#audit-count');
+    const clearAuditBtn = qs('#clear-audit');
+    const exportAuditBtn = qs('#export-audit');
+
+    
+
+    // charts
+    const charts = {};
+
+    // ---------- Tab management ----------
+    function setActive(tab) {
+      [tabHomeBtn, tabDashboardBtn, tabQueryBtn, tabTablesBtn, tabTriggersBtn, tabViewsBtn, tabAuditBtn].forEach(b => b.classList.remove('bg-purple-600','text-white'));
+      if (tab === 'home') tabHomeBtn.classList.add('bg-purple-600','text-white');
+      if (tab === 'dashboard') tabDashboardBtn.classList.add('bg-purple-600','text-white');
+      if (tab === 'query') tabQueryBtn.classList.add('bg-purple-600','text-white');
+      if (tab === 'tables') tabTablesBtn.classList.add('bg-purple-600','text-white');
+      if (tab === 'triggers') tabTriggersBtn.classList.add('bg-purple-600','text-white');
+      if (tab === 'views') tabViewsBtn.classList.add('bg-purple-600','text-white');
+      if (tab === 'audit') tabAuditBtn.classList.add('bg-purple-600','text-white');
+
+      panelHome.classList.toggle('hidden', tab !== 'home');
+      panelDashboard.classList.toggle('hidden', tab !== 'dashboard');
+      panelQuery.classList.toggle('hidden', tab !== 'query');
+      panelTables.classList.toggle('hidden', tab !== 'tables');
+      panelTriggers.classList.toggle('hidden', tab !== 'triggers');
+      panelViews.classList.toggle('hidden', tab !== 'views');
+      panelAudit.classList.toggle('hidden', tab !== 'audit');
+
+      if (tab === 'tables') renderTables();
+      if (tab === 'triggers') renderTriggers();
+      if (tab === 'views') renderViews();
+      if (tab === 'audit') renderAudit();
+      if (tab === 'dashboard') renderAllCharts();
+    }
+
+    tabHomeBtn.addEventListener('click', () => setActive('home'));
+    tabDashboardBtn.addEventListener('click', () => setActive('dashboard'));
+    tabQueryBtn.addEventListener('click', () => setActive('query'));
+    tabTablesBtn.addEventListener('click', () => setActive('tables'));
+    tabTriggersBtn.addEventListener('click', () => setActive('triggers'));
+    tabViewsBtn.addEventListener('click', () => setActive('views'));
+    tabAuditBtn.addEventListener('click', () => setActive('audit'));
+
+    // default to home
+    populateHomeStatic();
+    setActive('home');
+
+    // ---------- Sample queries ----------
+    const sampleQueries = [
+      { label: 'Select all users', query: 'SELECT * FROM users' },
+      { label: 'Select all products', query: 'SELECT * FROM products' },
+      { label: 'Select active users', query: 'SELECT * FROM users WHERE status = "active"' },
+      { label: 'Insert new user', query: 'INSERT INTO users (username, email, status) VALUES ("new_user", "new@example.com", "active")' },
+      { label: 'Update product price', query: 'UPDATE products SET price = 899.99 WHERE id = 1' },
+      { label: 'Delete inactive users', query: 'DELETE FROM users WHERE status = "inactive"' },
+      { label: 'Join users and orders', query: 'SELECT users.username, products.name, orders.quantity FROM orders JOIN users ON orders.user_id = users.id JOIN products ON orders.product_id = products.id' }
+    ];
+
+    function renderSampleQueries() {
+      sampleQueriesContainer.innerHTML = '';
+      sampleQueries.forEach(sq => {
+        const btn = document.createElement('button');
+        btn.className = 'px-3 py-1 bg-purple-700 hover:bg-purple-600 text-white text-sm rounded transition mono';
+        btn.textContent = sq.label;
+        btn.addEventListener('click', () => { queryEditor.value = sq.query; setActive('query'); });
+        sampleQueriesContainer.appendChild(btn);
+      });
+    }
+    renderSampleQueries();
+
+    // ---------- Helpers for UI notifications ----------
+    function showError(msg) {
+      querySuccessBox.classList.add('hidden');
+      queryErrorText.textContent = msg;
+      queryErrorBox.classList.remove('hidden');
+      queryResultsBox.classList.add('hidden');
+    }
+    function showSuccess(msg) {
+      queryErrorBox.classList.add('hidden');
+      querySuccessText.textContent = msg;
+      querySuccessBox.classList.remove('hidden');
+      setTimeout(()=>querySuccessBox.classList.add('hidden'), 2500);
+    }
+    function showResults(columns, rows) {
+      queryErrorBox.classList.add('hidden');
+      querySuccessBox.classList.add('hidden');
+      resultsTitle.textContent = `Query Results (${rows.length} rows)`;
+      const table = document.createElement('table');
+      table.className = 'w-full';
+      const thead = document.createElement('thead');
+      thead.className = 'bg-gray-900 bg-opacity-50';
+      const trHead = document.createElement('tr');
+      columns.forEach(col => {
+        const th = document.createElement('th');
+        th.className = 'px-6 py-3 text-left text-xs font-medium text-purple-400 uppercase tracking-wider';
+        th.textContent = col;
+        trHead.appendChild(th);
+      });
+      thead.appendChild(trHead);
+      table.appendChild(thead);
+
+      const tbody = document.createElement('tbody');
+      tbody.className = 'divide-y divide-gray-700';
+      rows.forEach(row => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-gray-700 hover:bg-opacity-50';
+        columns.forEach(col => {
+          const td = document.createElement('td');
+          td.className = 'px-6 py-4 whitespace-nowrap text-sm text-gray-300';
+          let val = row[col];
+          if (val === undefined || val === null) val = 'NULL';
+          td.textContent = typeof val === 'object' ? JSON.stringify(val) : String(val);
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+      resultsTable.innerHTML = '';
+      resultsTable.appendChild(table);
+      queryResultsBox.classList.remove('hidden');
+    }
+
+    // ---------- Query execution ----------
+    let isExecuting = false;
+    executeBtn.addEventListener('click', () => {
+      if (!queryEditor.value.trim() || isExecuting) return;
+      executeQuery(queryEditor.value.trim());
+    });
+
+    function executeQuery(query) {
+      isExecuting = true;
+      executeBtn.disabled = true;
+      execSpinner.classList.remove('hidden');
+      executeLabel.textContent = 'Executing...';
+      queryErrorBox.classList.add('hidden');
+      querySuccessBox.classList.add('hidden');
+      queryResultsBox.classList.add('hidden');
+
+      setTimeout(() => {
+        try {
+          const tl = query.trim().toLowerCase();
+
+          if (tl.startsWith('select')) {
+            const res = handleSelect(query);
+            showResults(res.columns, res.rows);
+            setActive('query');
+          } else if (tl.startsWith('insert')) {
+            handleInsert(query);
+            saveState();
+            showSuccess('Row inserted successfully');
+            renderTables(); renderAudit(); renderAllCharts();
+            setActive('tables');
+          } else if (tl.startsWith('update')) {
+            handleUpdate(query);
+            saveState();
+            showSuccess('Row(s) updated successfully');
+            renderTables(); renderAudit(); renderAllCharts();
+            setActive('tables');
+          } else if (tl.startsWith('delete')) {
+            handleDelete(query);
+            saveState();
+            showSuccess('Row(s) deleted successfully');
+            renderTables(); renderAudit(); renderAllCharts();
+            setActive('tables');
+          } else if (tl.includes('create view')) {
+            handleCreateView(query);
+            saveState();
+            showSuccess('View created successfully');
+            renderViews();
+            setActive('views');
+          } else if (tl.includes('create trigger')) {
+            handleCreateTrigger(query);
+            saveState();
+            showSuccess('Trigger created successfully');
+            renderTriggers();
+            setActive('triggers');
+          } else {
+            throw new Error('Unsupported query type. Use SELECT, INSERT, UPDATE, DELETE, CREATE VIEW, or CREATE TRIGGER.');
+          }
+        } catch (err) {
+          showError(err.message || String(err));
+        } finally {
+          isExecuting = false;
+          executeBtn.disabled = false;
+          execSpinner.classList.add('hidden');
+          executeLabel.textContent = 'Execute Query';
+        }
+      }, 350);
+    }
+
+    // ---------- Basic SQL-like handlers ----------
+    function handleSelect(query) {
+      const lower = query.toLowerCase();
+
+      if (lower.includes('join')) {
+        const rows = [];
+        state.database.orders.forEach(order => {
+          const user = state.database.users.find(u => u.id === order.user_id);
+          const product = state.database.products.find(p => p.id === order.product_id);
+          if (user && product) rows.push({ username: user.username, name: product.name, quantity: order.quantity });
+        });
+        return { columns: ['username', 'name', 'quantity'], rows };
+      }
+
+      let tableName = '';
+      if (lower.includes('from users')) tableName = 'users';
+      else if (lower.includes('from products')) tableName = 'products';
+      else if (lower.includes('from orders')) tableName = 'orders';
+      else if (lower.includes('from audit_log')) tableName = 'audit_log';
+
+      const viewUsed = state.views.find(v => lower.includes(`from ${v.name}`) && v.active);
+      if (viewUsed) return handleSelect(viewUsed.query);
+
+      if (!tableName) throw new Error('Table not found');
+
+      let data = state.database[tableName].slice();
+
+      if (lower.includes('where')) {
+        if (lower.includes('status = "active"') || lower.includes("status = 'active'")) {
+          data = data.filter(r => r.status === 'active');
+        }
+        if (lower.includes('status = "inactive"') || lower.includes("status = 'inactive'")) {
+          data = data.filter(r => r.status === 'inactive');
+        }
+      }
+
+      const columns = data.length > 0 ? Object.keys(data[0]) : [];
+      return { columns, rows: data };
+    }
+
+    function handleInsert(query) {
+      const lower = query.toLowerCase();
+      let tableName = '';
+      if (lower.includes('into users')) tableName = 'users';
+      else if (lower.includes('into products')) tableName = 'products';
+      else if (lower.includes('into orders')) tableName = 'orders';
+      else if (lower.includes('into audit_log')) tableName = 'audit_log';
+      else throw new Error('Table not found for INSERT');
+
+      const valuesMatch = query.match(/values\s*\((.*?)\)/i);
+      if (!valuesMatch) throw new Error('Invalid INSERT syntax');
+
+      const raw = valuesMatch[1];
+      const vals = raw.split(',').map(v => v.trim().replace(/^["']|["']$/g, ''));
+
+      const newId = state.database[tableName].length + 1;
+      const newRow = { id: newId };
+
+      if (tableName === 'users') {
+        newRow.username = vals[0] || `user_${newId}`;
+        newRow.email = vals[1] || `${newRow.username}@example.com`;
+        newRow.status = vals[2] || 'active';
+        newRow.created_at = new Date().toISOString().split('T')[0];
+      } else if (tableName === 'products') {
+        newRow.name = vals[0] || `product_${newId}`;
+        newRow.price = parseFloat(vals[1]) || 0;
+        newRow.stock = parseInt(vals[2]) || 0;
+      } else if (tableName === 'orders') {
+        newRow.user_id = parseInt(vals[0]) || 0;
+        newRow.product_id = parseInt(vals[1]) || 0;
+        newRow.quantity = parseInt(vals[2]) || 1;
+        newRow.order_date = new Date().toISOString().split('T')[0];
+      } else if (tableName === 'audit_log') {
+        newRow.action = vals[0] || 'UNKNOWN';
+        newRow.table_name = vals[1] || '';
+        newRow.timestamp = vals[2] || new Date().toISOString();
+        newRow.trigger_name = vals[3] || null;
+      }
+
+      state.database[tableName].push(newRow);
+
+      if (tableName !== 'audit_log') {
+        autoAudit(tableName, 'INSERT', { newRows: [newRow] });
+      }
+
+      executeUserTriggers(tableName, 'INSERT');
+      saveState();
+    }
+
+    function handleUpdate(query) {
+      const lower = query.toLowerCase();
+      let tableName = '';
+      if (lower.includes('update users')) tableName = 'users';
+      else if (lower.includes('update products')) tableName = 'products';
+      else throw new Error('Table not found for UPDATE');
+
+      const setMatch = query.match(/set\s+(.*?)(?:where|$)/i);
+      if (!setMatch) throw new Error('Invalid UPDATE syntax');
+      const setClause = setMatch[1].trim();
+      const [fieldRaw, valueRaw] = setClause.split('=').map(s => s.trim());
+      const field = fieldRaw;
+      const value = valueRaw.replace(/^["']|["']$/g, '');
+
+      const whereMatch = query.match(/where\s+(.*?)$/i);
+
+      const oldRows = [];
+      state.database[tableName] = state.database[tableName].map(row => {
+        let matches = true;
+        if (whereMatch) {
+          const whereClause = whereMatch[1];
+          const [wFieldRaw, wValRaw] = whereClause.split('=').map(s => s.trim());
+          const wField = wFieldRaw;
+          const wVal = wValRaw.replace(/^["']|["']$/g, '');
+          matches = String(row[wField]) === wVal;
+        }
+        if (matches) {
+          oldRows.push({ ...row });
+          const casted = isNaN(value) ? value : Number(value);
+          return { ...row, [field]: casted };
+        }
+        return row;
+      });
+
+      if (oldRows.length > 0) {
+        autoAudit(tableName, 'UPDATE', { oldRows });
+      }
+
+      executeUserTriggers(tableName, 'UPDATE');
+      saveState();
+    }
+
+    function handleDelete(query) {
+      const lower = query.toLowerCase();
+      let tableName = '';
+      if (lower.includes('from users')) tableName = 'users';
+      else if (lower.includes('from products')) tableName = 'products';
+      else if (lower.includes('from orders')) tableName = 'orders';
+      else throw new Error('Table not found for DELETE');
+
+      const whereMatch = query.match(/where\s+(.*?)$/i);
+      let deletedRows = [];
+      if (!whereMatch) {
+        deletedRows = state.database[tableName].slice();
+        state.database[tableName] = [];
+      } else {
+        const whereClause = whereMatch[1];
+        if (whereClause.includes('status')) {
+          const statusValue = whereClause.match(/["']([^"']+)["']/)?.[1];
+          if (statusValue) {
+            deletedRows = state.database[tableName].filter(r => r.status === statusValue);
+            state.database[tableName] = state.database[tableName].filter(r => r.status !== statusValue);
+          }
+        } else {
+          const idMatch = whereClause.match(/id\s*=\s*(\d+)/i);
+          if (idMatch) {
+            const idVal = Number(idMatch[1]);
+            deletedRows = state.database[tableName].filter(r => r.id === idVal);
+            state.database[tableName] = state.database[tableName].filter(r => r.id !== idVal);
+          }
+        }
+      }
+
+      if (deletedRows.length > 0) {
+        autoAudit(tableName, 'DELETE', { deletedRows });
+      }
+      executeUserTriggers(tableName, 'DELETE');
+      saveState();
+    }
+
+    function handleCreateView(query) {
+      const nameMatch = query.match(/create view\s+(\w+)/i);
+      const asMatch = query.match(/as\s+(.*?)$/i);
+      if (!nameMatch || !asMatch) throw new Error('Invalid CREATE VIEW syntax');
+      const newView = { id: state.views.length + 1, name: nameMatch[1], query: asMatch[1].trim(), active: true };
+      state.views.push(newView);
+      saveState();
+    }
+
+    function handleCreateTrigger(query) {
+      const nameMatch = query.match(/create trigger\s+(\w+)/i);
+      const tableMatch = query.match(/on\s+(\w+)/i);
+      if (!nameMatch || !tableMatch) throw new Error('Invalid CREATE TRIGGER syntax');
+      const newTrigger = {
+        id: state.triggers.length + 1,
+        name: nameMatch[1],
+        table: tableMatch[1],
+        event: query.toLowerCase().includes('update') ? 'UPDATE' : (query.toLowerCase().includes('insert') ? 'INSERT' : 'UPDATE'),
+        timing: query.toLowerCase().includes('after') ? 'AFTER' : 'BEFORE',
+        active: true,
+        code: query
+      };
+      state.triggers.push(newTrigger);
+      saveState();
+    }
+
+    // ---------- Trigger execution ----------
+    function executeUserTriggers(tableName, event) {
+      const applicable = state.triggers.filter(t => t.table === tableName && t.event === event && t.active);
+      applicable.forEach(tr => {
+        state.database.audit_log.push({
+          id: state.database.audit_log.length + 1,
+          action: event,
+          table_name: tableName,
+          timestamp: new Date().toISOString(),
+          trigger_name: tr.name
+        });
+      });
+      saveState();
+    }
+
+    // ---------- Auto-audit (Option A) ----------
+    function autoAudit(tableName, action, details = {}) {
+      const rec = {
+        id: state.database.audit_log.length + 1,
+        action,
+        table_name: tableName,
+        timestamp: new Date().toISOString(),
+        trigger_name: null,
+        details: {}
+      };
+      if (details.newRows) rec.details.new = details.newRows;
+      if (details.oldRows) rec.details.old = details.oldRows;
+      if (details.deletedRows) rec.details.deletedRows = details.deletedRows;
+      state.database.audit_log.push(rec);
+      saveState();
+    }
+
+    // ---------- Renderers ----------
+    function renderTables() {
+      tablesContainer.innerHTML = '';
+      Object.keys(state.database).forEach(tableName => {
+        const tableDiv = document.createElement('div');
+        tableDiv.className = 'bg-gray-800 bg-opacity-40 glass rounded-xl overflow-hidden';
+        const header = document.createElement('div');
+        header.className = 'p-4 border-b border-gray-700 flex items-center justify-between';
+        const title = document.createElement('h3');
+        title.className = 'text-xl font-bold text-white flex items-center';
+        title.innerHTML = `<i data-feather="database" class="w-5 h-5 mr-2 text-purple-400"></i> ${tableName}`;
+        const count = document.createElement('span');
+        count.className = 'text-gray-400 text-sm';
+        count.textContent = `${state.database[tableName].length} rows`;
+        header.appendChild(title);
+        header.appendChild(count);
+        tableDiv.appendChild(header);
+
+        const tableWrap = document.createElement('div');
+        tableWrap.className = 'overflow-x-auto p-4';
+        const tableEl = document.createElement('table');
+        tableEl.className = 'w-full';
+        const thead = document.createElement('thead');
+        thead.className = 'bg-gray-900 bg-opacity-50';
+        const trHead = document.createElement('tr');
+
+        const sampleRows = state.database[tableName];
+        if (sampleRows.length > 0) {
+          Object.keys(sampleRows[0]).forEach(col => {
+            const th = document.createElement('th');
+            th.className = 'px-6 py-3 text-left text-xs font-medium text-purple-400 uppercase tracking-wider';
+            th.textContent = col;
+            trHead.appendChild(th);
+          });
+        }
+        thead.appendChild(trHead);
+        tableEl.appendChild(thead);
+
+        const tbody = document.createElement('tbody');
+        tbody.className = 'divide-y divide-gray-700';
+        sampleRows.forEach(row => {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-gray-700 hover:bg-opacity-50';
+          Object.values(row).forEach(val => {
+            const td = document.createElement('td');
+            td.className = 'px-6 py-4 whitespace-nowrap text-sm text-gray-300';
+            td.textContent = (val === null || val === undefined) ? 'NULL' : (typeof val === 'object' ? JSON.stringify(val) : String(val));
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        });
+        tableEl.appendChild(tbody);
+        tableWrap.appendChild(tableEl);
+        tableDiv.appendChild(tableWrap);
+        tablesContainer.appendChild(tableDiv);
+      });
+      lucide.createIcons();
+    }
+
+    function renderTriggers() {
+      triggersList.innerHTML = '';
+      state.triggers.forEach(trigger => {
+        const card = document.createElement('div');
+        card.className = 'bg-gray-900 bg-opacity-50 rounded-lg p-4';
+        const top = document.createElement('div');
+        top.className = 'flex items-center justify-between mb-2';
+
+        const left = document.createElement('div');
+        left.className = 'flex items-center space-x-3';
+        const dot = document.createElement('div');
+        dot.className = `w-3 h-3 rounded-full ${trigger.active ? 'bg-green-400' : 'bg-gray-500'}`;
+        const title = document.createElement('h3');
+        title.className = 'text-lg font-semibold text-white';
+        title.textContent = trigger.name;
+        left.appendChild(dot);
+        left.appendChild(title);
+
+        const btn = document.createElement('button');
+        btn.className = `px-4 py-2 rounded ${trigger.active ? 'bg-yellow-600 hover:bg-yellow-500' : 'bg-gray-600 hover:bg-gray-500'} text-white text-sm`;
+        btn.textContent = trigger.active ? 'Disable' : 'Enable';
+        btn.addEventListener('click', () => {
+          trigger.active = !trigger.active;
+          saveState();
+          renderTriggers();
+        });
+
+        top.appendChild(left);
+        top.appendChild(btn);
+
+        const meta = document.createElement('div');
+        meta.className = 'grid grid-cols-3 gap-4 text-sm mb-2';
+        meta.innerHTML = `<p class="text-gray-400">Table: <span class="text-purple-400">${trigger.table}</span></p>
+                          <p class="text-gray-400">Event: <span class="text-yellow-400">${trigger.event}</span></p>
+                          <p class="text-gray-400">Timing: <span class="text-cyan-400">${trigger.timing}</span></p>`;
+
+        const pre = document.createElement('pre');
+        pre.className = 'bg-black bg-opacity-50 p-3 rounded text-green-400 text-xs overflow-x-auto codebox';
+        pre.textContent = trigger.code;
+
+        card.appendChild(top);
+        card.appendChild(meta);
+        card.appendChild(pre);
+        triggersList.appendChild(card);
+      });
+      lucide.createIcons();
+    }
+
+    function renderViews() {
+      viewsList.innerHTML = '';
+      state.views.forEach(view => {
+        const card = document.createElement('div');
+        card.className = 'bg-gray-900 bg-opacity-50 rounded-lg p-4';
+        const top = document.createElement('div');
+        top.className = 'flex items-center justify-between mb-2';
+
+        const left = document.createElement('div');
+        left.className = 'flex items-center space-x-3';
+        const dot = document.createElement('div');
+        dot.className = `w-3 h-3 rounded-full ${view.active ? 'bg-green-400' : 'bg-gray-500'}`;
+        const title = document.createElement('h3');
+        title.className = 'text-lg font-semibold text-white';
+        title.textContent = view.name;
+        left.appendChild(dot);
+        left.appendChild(title);
+
+        const btn = document.createElement('button');
+        btn.className = `px-4 py-2 rounded ${view.active ? 'bg-cyan-600 hover:bg-cyan-500' : 'bg-gray-600 hover:bg-gray-500'} text-white text-sm`;
+        btn.textContent = view.active ? 'Disable' : 'Enable';
+        btn.addEventListener('click', () => {
+          view.active = !view.active;
+          saveState();
+          renderViews();
+        });
+
+        top.appendChild(left);
+        top.appendChild(btn);
+
+        const pre = document.createElement('pre');
+        pre.className = 'bg-black bg-opacity-50 p-3 rounded text-cyan-400 text-xs overflow-x-auto codebox';
+        pre.textContent = view.query;
+
+        card.appendChild(top);
+        card.appendChild(pre);
+        viewsList.appendChild(card);
+      });
+      lucide.createIcons();
+    }
+
+    function renderAudit() {
+      auditTable.innerHTML = '';
+      const rows = state.database.audit_log.slice().reverse();
+      auditCount.textContent = `Total entries: ${rows.length}`;
+
+      if (rows.length === 0) {
+auditTable.innerHTML = '<div class="p-4 text-gray-400">No audit records yet.</div>';
+
+        return;
+      }
+
+      const table = document.createElement('table');
+      table.className = 'w-full';
+      const thead = document.createElement('thead');
+      thead.className = 'bg-gray-900 bg-opacity-50';
+      const trHead = document.createElement('tr');
+      ['id','action','table_name','timestamp','trigger_name','details'].forEach(col => {
+        const th = document.createElement('th');
+        th.className = 'px-4 py-2 text-left text-xs font-medium text-indigo-300 uppercase tracking-wider';
+        th.textContent = col;
+        trHead.appendChild(th);
+      });
+      thead.appendChild(trHead);
+      table.appendChild(thead);
+
+      const tbody = document.createElement('tbody');
+      tbody.className = 'divide-y divide-gray-700';
+      rows.forEach(row => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-gray-700 hover:bg-opacity-50';
+        const cells = [
+          row.id,
+          row.action,
+          row.table_name,
+          row.timestamp,
+          row.trigger_name || '-',
+          (row.details && Object.keys(row.details).length) ? JSON.stringify(row.details) : '-'
+        ];
+        cells.forEach(c => {
+          const td = document.createElement('td');
+          td.className = 'px-4 py-2 whitespace-nowrap text-sm text-gray-300';
+          td.textContent = typeof c === 'object' ? JSON.stringify(c) : String(c);
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+      auditTable.appendChild(table);
+    }
+
+    clearAuditBtn.addEventListener('click', () => {
+      if (!confirm('Clear all audit logs?')) return;
+      state.database.audit_log = [];
+      saveState();
+      renderAudit();
+      renderAllCharts();
+    });
+
+    exportAuditBtn.addEventListener('click', () => {
+      const rows = state.database.audit_log;
+      if (!rows.length) { alert('No audit rows to export'); return; }
+      const header = ['id','action','table_name','timestamp','trigger_name','details'];
+      const csv = [header.join(',')].concat(
+        rows.map(r => {
+          const details = typeof r.details === 'object' ? JSON.stringify(r.details).replace(/"/g, '""') : '';
+          return [r.id, r.action, r.table_name, r.timestamp, r.trigger_name || '', `"${details}"`].map(v => `"${String(v).replace(/"/g,'""')}"`).join(',');
+        })
+      ).join('\n');
+
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'audit_log.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // ---------- Chart helpers & renderers ----------
+    function destroyChart(key) {
+      if (charts[key]) {
+        try { charts[key].destroy(); } catch(e) {}
+        delete charts[key];
+      }
+    }
+
+    function renderAllCharts() {
+      renderUsersPie();
+      renderUsersBar();
+      renderUsersLine();
+      renderProductsPie();
+      renderProductsBar();
+      renderProductsLine();
+      renderOrdersBar();
+      renderOrdersLine();
+      renderOrdersPie();
+      renderAuditBar();
+      renderAuditLine();
+    }
+
+    // Users
+    function renderUsersPie() {
+      destroyChart('usersPie');
+      const users = state.database.users;
+      const active = users.filter(u => u.status === 'active').length;
+      const inactive = users.length - active;
+      const ctx = document.getElementById('chart-users-pie').getContext('2d');
+      charts.usersPie = new Chart(ctx, {
+        type: 'pie',
+        data: { labels: ['active','inactive'], datasets:[{ data:[active, inactive] }] },
+        options: { plugins: { legend:{labels:{color:'#cbd5e1'}} } }
+      });
+    }
+    function renderUsersBar() {
+      destroyChart('usersBar');
+      const users = state.database.users.slice();
+      const counts = {};
+      users.forEach(u => {
+        const m = (u.created_at || new Date().toISOString().split('T')[0]).slice(0,7);
+        counts[m] = (counts[m] || 0) + 1;
+      });
+      const labels = Object.keys(counts).sort();
+      const data = labels.map(l => counts[l]);
+      const ctx = document.getElementById('chart-users-bar').getContext('2d');
+      charts.usersBar = new Chart(ctx, {
+        type: 'bar',
+        data: { labels, datasets:[{ label:'Registrations', data }] },
+        options: { scales:{ x:{ ticks:{color:'#cbd5e1'}}, y:{ ticks:{color:'#cbd5e1'} } }, plugins:{ legend:{labels:{color:'#cbd5e1'}} } }
+      });
+    }
+    function renderUsersLine() {
+      destroyChart('usersLine');
+      const users = state.database.users.slice().sort((a,b)=> (a.created_at||'') > (b.created_at||'') ? 1 : -1);
+      const dateCounts = {};
+      users.forEach((u,i) => {
+        const d = (u.created_at || new Date().toISOString().split('T')[0]);
+        dateCounts[d] = (dateCounts[d] || 0) + 1;
+      });
+      const dates = Object.keys(dateCounts).sort();
+      let cum = 0;
+      const cumArr = dates.map(d => { cum += dateCounts[d]; return cum; });
+      const ctx = document.getElementById('chart-users-line').getContext('2d');
+      charts.usersLine = new Chart(ctx, {
+        type: 'line',
+        data: { labels: dates, datasets:[{ label:'Cumulative users', data: cumArr, fill:false }] },
+        options:{ scales:{ x:{ ticks:{color:'#cbd5e1'}}, y:{ ticks:{color:'#cbd5e1'} } }, plugins:{ legend:{labels:{color:'#cbd5e1'}} } }
+      });
+    }
+
+    // Products
+    function renderProductsPie() {
+      destroyChart('productsPie');
+      const products = state.database.products;
+      const labels = products.map(p => p.name);
+      const data = products.map(p => p.stock || 0);
+      const ctx = document.getElementById('chart-products-pie').getContext('2d');
+      charts.productsPie = new Chart(ctx, { type:'pie', data:{ labels, datasets:[{ data }] }, options:{ plugins:{ legend:{labels:{color:'#cbd5e1'}} } } });
+    }
+    function renderProductsBar() {
+      destroyChart('productsBar');
+      const products = state.database.products;
+      const labels = products.map(p => p.name);
+      const data = products.map(p => p.price || 0);
+      const ctx = document.getElementById('chart-products-bar').getContext('2d');
+      charts.productsBar = new Chart(ctx, { type:'bar', data:{ labels, datasets:[{ label:'Price', data }] }, options:{ scales:{ x:{ ticks:{color:'#cbd5e1'}}, y:{ ticks:{color:'#cbd5e1'} } }, plugins:{ legend:{labels:{color:'#cbd5e1'}} } } });
+    }
+    function renderProductsLine() {
+      destroyChart('productsLine');
+      const products = state.database.products.slice().sort((a,b)=>a.id-b.id);
+      const labels = products.map(p => `id ${p.id}`);
+      const data = products.map(p => p.stock || 0);
+      const ctx = document.getElementById('chart-products-line').getContext('2d');
+      charts.productsLine = new Chart(ctx, { type:'line', data:{ labels, datasets:[{ label:'Stock', data }] }, options:{ scales:{ x:{ ticks:{color:'#cbd5e1'}}, y:{ ticks:{color:'#cbd5e1'} } }, plugins:{ legend:{labels:{color:'#cbd5e1'}} } } });
+    }
+
+    // Orders
+    function renderOrdersBar() {
+      destroyChart('ordersBar');
+      const orders = state.database.orders;
+      const counts = {};
+      orders.forEach(o => { counts[o.product_id] = (counts[o.product_id] || 0) + 1; });
+      const productMap = Object.fromEntries(state.database.products.map(p=>[p.id,p.name]));
+      const labels = Object.keys(counts).map(k=> productMap[k] || `P${k}`);
+      const data = Object.keys(counts).map(k=> counts[k]);
+      const ctx = document.getElementById('chart-orders-bar').getContext('2d');
+      charts.ordersBar = new Chart(ctx, { type:'bar', data:{ labels, datasets:[{ label:'Orders', data }] }, options:{ scales:{ x:{ ticks:{color:'#cbd5e1'}}, y:{ ticks:{color:'#cbd5e1'} } } } });
+    }
+    function renderOrdersLine() {
+      destroyChart('ordersLine');
+      const orders = state.database.orders.slice();
+      const counts = {};
+      orders.forEach(o => {
+        const d = (o.order_date || new Date().toISOString().split('T')[0]);
+        counts[d] = (counts[d]||0)+1;
+      });
+      const labels = Object.keys(counts).sort();
+      const data = labels.map(l=>counts[l]);
+      const ctx = document.getElementById('chart-orders-line').getContext('2d');
+      charts.ordersLine = new Chart(ctx, { type:'line', data:{ labels, datasets:[{ label:'Orders/day', data }] }, options:{ scales:{ x:{ ticks:{color:'#cbd5e1'}}, y:{ ticks:{color:'#cbd5e1'} } } } });
+    }
+    function renderOrdersPie() {
+      destroyChart('ordersPie');
+      const orders = state.database.orders;
+      const buckets = { '1':0, '2-5':0, '6+':0 };
+      orders.forEach(o => {
+        const q = o.quantity || 0;
+        if (q === 1) buckets['1']++;
+        else if (q <=5) buckets['2-5']++;
+        else buckets['6+']++;
+      });
+      const labels = Object.keys(buckets);
+      const data = labels.map(k => buckets[k]);
+      const ctx = document.getElementById('chart-orders-pie').getContext('2d');
+      charts.ordersPie = new Chart(ctx, { type:'pie', data:{ labels, datasets:[{ data }] }, options:{ plugins:{ legend:{labels:{color:'#cbd5e1'}} } } });
+    }
+
+    // Audit charts
+    function renderAuditBar() {
+      destroyChart('auditBar');
+      const logs = state.database.audit_log;
+      const counts = {};
+      logs.forEach(l => { counts[l.action] = (counts[l.action]||0)+1; });
+      const labels = Object.keys(counts);
+      const data = labels.map(l=>counts[l]);
+      const ctx = document.getElementById('chart-audit-bar').getContext('2d');
+      charts.auditBar = new Chart(ctx, { type:'bar', data:{ labels, datasets:[{ label:'Events', data }] }, options:{ scales:{ x:{ ticks:{color:'#cbd5e1'}}, y:{ ticks:{color:'#cbd5e1'} } } } });
+    }
+    function renderAuditLine() {
+      destroyChart('auditLine');
+      const logs = state.database.audit_log.slice();
+      const counts = {};
+      logs.forEach(l => {
+        const d = (l.timestamp || new Date().toISOString()).slice(0,10);
+        counts[d] = (counts[d]||0)+1;
+      });
+      const labels = Object.keys(counts).sort();
+      const data = labels.map(l => counts[l]);
+      const ctx = document.getElementById('chart-audit-line').getContext('2d');
+      charts.auditLine = new Chart(ctx, { type:'line', data:{ labels, datasets:[{ label:'Audit entries', data }] }, options:{ scales:{ x:{ ticks:{color:'#cbd5e1'}}, y:{ ticks:{color:'#cbd5e1'} } } } });
+    }
+
+    // ---------- Reset data ----------
+    btnResetData.addEventListener('click', () => {
+      if (!confirm('Reset all app data? This clears localStorage for this app.')) return;
+      localStorage.removeItem(STORAGE_KEY_STATE);
+      state = JSON.parse(JSON.stringify(defaultState));
+      saveState();
+      renderTables();
+      renderTriggers();
+      renderViews();
+      renderAudit();
+      renderAllCharts();
+      alert('App data reset.');
+    });
+
+    // ---------- Small niceties ----------
+    queryEditor.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        if (!executeBtn.disabled) executeBtn.click();
+      }
+    });
+
+    // ---------- Initial render ----------
+    renderTables();
+    renderTriggers();
+    renderViews();
+    renderAudit();
+    renderAllCharts();
+    lucide.createIcons();
+
+    // ---------- Save state periodically to guard against accidental changes ----------
+    setInterval(() => saveState(), 3000);
+
+    // Save on unload
+    window.addEventListener('beforeunload', () => {
+      saveState();
+    });
+
+  </script>
+</body>
+</html>
